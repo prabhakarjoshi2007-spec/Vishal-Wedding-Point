@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supreme Control | Vishal Wedding Point</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <style>
+        :root { --p-gold: #D4AF37; --p-navy: #050505; --p-bg: #f0f2f5; --radius: 12px; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--p-bg); display: flex; min-height: 100vh; }
+
+        /* --- Sidebar --- */
+        .sidebar { width: 280px; background: #000; height: 100vh; position: fixed; padding: 30px 20px; color: white; display: flex; flex-direction: column; z-index: 1000; transition: 0.3s; }
+        .brand { font-size: 1.4rem; font-weight: 900; margin-bottom: 40px; border-bottom: 1px solid #333; padding-bottom: 20px; }
+        .brand span { color: var(--p-gold); }
+        .nav-link { padding: 15px; border-radius: 10px; color: #94A3B8; cursor: pointer; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; font-weight: 700; border: none; background: transparent; width: 100%; text-align: left; transition: 0.3s; }
+        .nav-link:hover, .nav-link.active { background: var(--p-gold); color: #000; }
+
+        /* --- Main Workspace --- */
+        .main-content { margin-left: 280px; padding: 40px; width: calc(100% - 280px); }
+        .header-box { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; background: white; padding: 20px 30px; border-radius: var(--radius); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .panel { background: white; border-radius: var(--radius); padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-bottom: 30px; }
+
+        /* --- UI Components --- */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .f-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.75rem; font-weight: 800; color: #64748b; margin-bottom: 5px; text-transform: uppercase; }
+        input, select, textarea { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #ddd; background: #fafafa; outline: none; font-weight: 600; }
+        input:focus { border-color: var(--p-gold); background: #fff; }
+
+        .btn-supreme { background: #000; color: white; padding: 15px; border-radius: 10px; border: none; font-weight: 800; cursor: pointer; width: 100%; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .btn-supreme:hover { background: var(--p-gold); color: #000; transform: translateY(-2px); }
+
+        /* --- Tables & Lists --- */
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th { text-align: left; padding: 12px; background: #f8fafc; font-size: 0.7rem; text-transform: uppercase; color: #64748b; }
+        td { padding: 15px 12px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+        .action-icon { cursor: pointer; padding: 8px; border-radius: 6px; transition: 0.2s; }
+        .edit-icon { color: #2563eb; background: #dbeafe; }
+        .del-icon { color: #dc2626; background: #fee2e2; margin-left: 5px; }
+
+        .inv-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 15px; margin-bottom: 10px; display: flex; align-items: center; gap: 15px; }
+        .inv-card img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        @media (max-width: 1024px) {
+            .sidebar { width: 70px; padding: 20px 10px; }
+            .brand, .nav-link span { display: none; }
+            .main-content { margin-left: 70px; width: calc(100% - 70px); }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">VISHAL <span>PRO</span></div>
+        <nav>
+            <button class="nav-link active" onclick="switchTab('pkgTab', this)"><i class="fas fa-box-open"></i> <span>Packages</span></button>
+            <button class="nav-link" onclick="switchTab('galTab', this)"><i class="fas fa-images"></i> <span>Gallery Inv.</span></button>
+            <button class="nav-link" onclick="switchTab('enqTab', this)"><i class="fas fa-envelope-open-text"></i> <span>Enquiries</span></button>
+            <a href="index.html" target="_blank" class="nav-link" style="margin-top: auto; color: var(--p-gold);"><i class="fas fa-external-link-alt"></i> <span>Live Site</span></a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <div class="header-box">
+            <h1 id="activeTitle" style="font-weight: 800;">Command Center</h1>
+            <div id="enqActions" style="display:none;">
+                <button onclick="exportToExcel()" style="background:#107C41; color:white; border:none; padding:10px 20px; border-radius:8px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px;">
+                    <i class="fas fa-file-excel"></i> Export Excel
+                </button>
+            </div>
+        </div>
+
+        <section id="pkgTab" class="tab-pane active">
+            <div class="panel">
+                <h3 style="margin-bottom:20px;">Manage Wedding Themes</h3>
+                <form id="pkgForm" onsubmit="saveData(event, 'tours')">
+                    <input type="hidden" id="pkgEditId">
+                    <div class="f-group"><label>Theme Title</label><input type="text" id="pTitle" placeholder="Diamond Royal Wedding" required></div>
+                    <div class="grid-2">
+                        <div class="f-group"><label>Base Price (₹)</label><input type="number" id="pPrice" placeholder="150000" required></div>
+                        <div class="f-group"><label>Banner Image URL</label><input type="text" id="pImg" placeholder="https://..." required></div>
+                    </div>
+                    <div class="f-group"><label>Card Summary</label><input type="text" id="pDesc" placeholder="Best for grand celebrations..." required></div>
+                    <div class="f-group"><label>Detailed Inclusions</label><textarea id="pFull" rows="5" placeholder="List all services here..."></textarea></div>
+                    <button type="submit" class="btn-supreme" id="pkgBtn"><i class="fas fa-plus"></i> PUBLISH PACKAGE</button>
+                </form>
+            </div>
+            <div class="panel">
+                <label>Active Inventory</label>
+                <div id="pkgInventory"></div>
+            </div>
+        </section>
+
+        <section id="galTab" class="tab-pane">
+            <div class="panel">
+                <h3 style="margin-bottom:20px;">Add Social Memory</h3>
+                <div class="f-group">
+                    <label>Instagram / YouTube URL</label>
+                    <input type="text" id="gUrl" placeholder="Paste Reel, Post or Video link here..." style="border: 2px solid var(--p-gold);">
+                </div>
+                <div class="grid-2">
+                    <div class="f-group"><label>Moment Name</label><input type="text" id="gTitle" placeholder="Couple Entry"></div>
+                    <div class="f-group"><label>Category</label><input type="text" id="gCat" placeholder="Decor / Food / Stage"></div>
+                </div>
+                <div class="f-group"><label>Small Description</label><textarea id="gDesc" rows="2"></textarea></div>
+                <input type="hidden" id="galEditId">
+                <button onclick="saveGallery()" class="btn-supreme" id="galBtn"><i class="fas fa-sync"></i> SYNC TO GALLERY</button>
+            </div>
+            <div class="panel">
+                <label>Gallery Archive</label>
+                <div id="galInventory"></div>
+            </div>
+        </section>
+
+        <section id="enqTab" class="tab-pane">
+            <div class="panel">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Guests</th>
+                            <th>Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="enqTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // 1. Firebase Handshake
+        const firebaseConfig = {
+            apiKey: "AIzaSyBNRaFaHvG83en8QhcjS1KFOPdlPWVdYCQ",
+            authDomain: "intothepeaks-c706d.firebaseapp.com",
+            databaseURL: "https://intothepeaks-c706d-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "intothepeaks-c706d",
+            storageBucket: "intothepeaks-c706d.firebasestorage.app",
+            messagingSenderId: "499729300398",
+            appId: "1:499729300398:web:7f96b07a9df807b169663f"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database().ref('itp_data');
+
+        // 2. Tab Logic
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+            
+            document.getElementById('enqActions').style.display = (tabId === 'enqTab') ? 'block' : 'none';
+            document.getElementById('activeTitle').innerText = btn.innerText;
+
+            if(tabId === 'pkgTab') loadPackages();
+            if(tabId === 'galTab') loadGallery();
+            if(tabId === 'enqTab') loadEnquiries();
+        }
+
+        // 3. Data Logic (Save/Edit/Delete)
+        async function saveData(e, path) {
+            e.preventDefault();
+            const id = document.getElementById('pkgEditId').value;
+            const payload = {
+                title: document.getElementById('pTitle').value,
+                price: document.getElementById('pPrice').value,
+                img: document.getElementById('pImg').value,
+                desc: document.getElementById('pDesc').value,
+                itinerary: document.getElementById('pFull').value,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            };
+
+            if(id) await db.child(path).child(id).update(payload);
+            else await db.child(path).push(payload);
+            
+            alert("Supreme Database Updated! 🚀");
+            location.reload();
+        }
+
+        async function saveGallery() {
+            const url = document.getElementById('gUrl').value;
+            const id = document.getElementById('galEditId').value;
+            let thumb = "";
+            let type = "image";
+
+            if(url.includes("instagram.com")) {
+                type = "instagram";
+                thumb = url.split("?")[0] + "media/?size=l"; 
+            } else if(url.includes("youtube.com") || url.includes("youtu.be")) {
+                type = "youtube";
+                const ytId = url.match(/(?:youtu\.be\/|youtube\.com\/(?:.*v=|.*\/|.*shorts\/))([^?&]+)/)[1];
+                thumb = `https://img.youtube.com/vi/${ytId}/maxresdefault.jpg`;
+            } else { thumb = url; }
+
+            const payload = {
+                title: document.getElementById('gTitle').value,
+                category: document.getElementById('gCat').value,
+                desc: document.getElementById('gDesc').value,
+                url: thumb,
+                yt: url,
+                type: type,
+                timestamp: firebase.database.ServerValue.TIMESTAMP
+            };
+
+            if(id) await db.child('gallery').child(id).update(payload);
+            else await db.child('gallery').push(payload);
+
+            alert("Gallery Moment Synced! 📸");
+            location.reload();
+        }
+
+        // 4. Loading Logic
+        function loadPackages() {
+            db.child('tours').on('value', snap => {
+                const list = document.getElementById('pkgInventory');
+                list.innerHTML = "";
+                const data = snap.val();
+                if(data) {
+                    Object.keys(data).forEach(id => {
+                        const p = data[id];
+                        list.innerHTML += `<div class="inv-card">
+                            <img src="${p.img}">
+                            <div style="flex:1;"><strong>${p.title}</strong><br><small>₹${p.price}</small></div>
+                            <div>
+                                <i class="fas fa-edit action-icon edit-icon" onclick="fillPkg('${id}')"></i>
+                                <i class="fas fa-trash action-icon del-icon" onclick="deleteMe('tours', '${id}')"></i>
+                            </div>
+                        </div>`;
+                    });
+                }
+            });
+        }
+
+        function loadGallery() {
+            db.child('gallery').on('value', snap => {
+                const list = document.getElementById('galInventory');
+                list.innerHTML = "";
+                const data = snap.val();
+                if(data) {
+                    Object.keys(data).reverse().forEach(id => {
+                        const g = data[id];
+                        list.innerHTML += `<div class="inv-card">
+                            <img src="${g.url}">
+                            <div style="flex:1;"><strong>${g.title}</strong><br><small>${g.type}</small></div>
+                            <div>
+                                <i class="fas fa-edit action-icon edit-icon" onclick="fillGal('${id}')"></i>
+                                <i class="fas fa-trash action-icon del-icon" onclick="deleteMe('gallery', '${id}')"></i>
+                            </div>
+                        </div>`;
+                    });
+                }
+            });
+        }
+
+        function loadEnquiries() {
+            db.child('bookings').on('value', snap => {
+                const tbody = document.getElementById('enqTableBody');
+                tbody.innerHTML = "";
+                const data = snap.val();
+                if(data) {
+                    Object.keys(data).reverse().forEach(id => {
+                        const e = data[id];
+                        tbody.innerHTML += `<tr>
+                            <td><strong>${e.name}</strong><br><small>${e.phone}</small></td>
+                            <td><span style="background:#eee; padding:3px 8px; border-radius:4px; font-weight:700;">${e.guests || '200'}</span></td>
+                            <td>${e.date}</td>
+                            <td><i class="fas fa-trash action-icon del-icon" onclick="deleteMe('bookings', '${id}')"></i></td>
+                        </tr>`;
+                    });
+                }
+            });
+        }
+
+        // 5. Fillers for Editing
+        function fillPkg(id) {
+            db.child('tours').child(id).once('value', snap => {
+                const p = snap.val();
+                document.getElementById('pkgEditId').value = id;
+                document.getElementById('pTitle').value = p.title;
+                document.getElementById('pPrice').value = p.price;
+                document.getElementById('pImg').value = p.img;
+                document.getElementById('pDesc').value = p.desc;
+                document.getElementById('pFull').value = p.itinerary;
+                document.getElementById('pkgBtn').innerHTML = "<i class='fas fa-sync'></i> UPDATE PACKAGE";
+                window.scrollTo(0,0);
+            });
+        }
+
+        function fillGal(id) {
+            db.child('gallery').child(id).once('value', snap => {
+                const g = snap.val();
+                document.getElementById('galEditId').value = id;
+                document.getElementById('gUrl').value = g.yt || g.url;
+                document.getElementById('gTitle').value = g.title;
+                document.getElementById('gCat').value = g.category;
+                document.getElementById('gDesc').value = g.desc;
+                document.getElementById('galBtn').innerHTML = "<i class='fas fa-sync'></i> UPDATE MOMENT";
+                window.scrollTo(0,0);
+            });
+        }
+
+        // 6. Utils
+        function deleteMe(path, id) { if(confirm("Bhai, pakka uda doon?")) db.child(path).child(id).remove(); }
+
+        function exportToExcel() {
+            db.child('bookings').once('value', snap => {
+                const data = snap.val();
+                if(!data) return alert("Export ke liye data nahi hai!");
+                const rows = Object.values(data).map(e => ({
+                    Customer: e.name, Phone: e.phone, Guests: e.guests, Date: e.date, Time: new Date(e.timestamp).toLocaleString()
+                }));
+                const ws = XLSX.utils.json_to_sheet(rows);
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, "Enquiries");
+                XLSX.writeFile(wb, "Vishal_Wedding_Enquiries.xlsx");
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadPackages);
+    </script>
+</body>
+</html>

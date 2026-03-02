@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Packages | Vishal Wedding Point</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+
+    <script>
+      const firebaseConfig = {
+        apiKey: "AIzaSyBNRaFaHvG83en8QhcjS1KFOPdlPWVdYCQ",
+        authDomain: "intothepeaks-c706d.firebaseapp.com",
+        databaseURL: "https://intothepeaks-c706d-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "intothepeaks-c706d",
+        storageBucket: "intothepeaks-c706d.firebasestorage.app",
+        messagingSenderId: "499729300398",
+        appId: "1:499729300398:web:7f96b07a9df807b169663f"
+      };
+      if (!firebase.apps.length) { firebase.initializeApp(firebaseConfig); }
+      const database = firebase.database();
+    </script>
+
+    <style>
+        :root { --p-gold: #D4AF37; --p-navy: #050505; --font-luxury: 'Cinzel', serif; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--p-navy); color: white; overflow-x: hidden; margin: 0; }
+        .font-cinzel { font-family: var(--font-luxury); }
+        .royal-gradient { background: radial-gradient(circle at top, #111 0%, #050505 100%); }
+        
+        /* 🧭 MASTER NAVIGATION */
+        nav#navbar { position: fixed; top: 0; width: 100%; height: 85px; display: flex; align-items: center; z-index: 5000; transition: 0.4s ease; background: transparent; }
+        nav#navbar.scrolled { background: rgba(5, 5, 5, 0.98); height: 70px; backdrop-filter: blur(15px); border-bottom: 1px solid rgba(212, 175, 55, 0.1); }
+
+        /* 📱 MOBILE NAV DRAWER */
+        .mobile-nav { position: fixed; top: 0; right: -100%; width: 100%; height: 100vh; background: #050505; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: 0.6s cubic-bezier(0.77, 0, 0.175, 1); }
+        .mobile-nav.active { right: 0; }
+        .close-menu { position: absolute; top: 25px; right: 25px; font-size: 2.2rem; color: var(--p-gold); cursor: pointer; }
+        .mobile-nav a { font-family: var(--font-luxury); font-size: 1.8rem; margin: 15px 0; color: white; text-transform: uppercase; letter-spacing: 4px; text-decoration: none; }
+
+        .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 7px; z-index: 6000; padding: 10px; }
+        .hamburger span { width: 30px; height: 2px; background: var(--p-gold); border-radius: 5px; }
+
+        .desktop-links a { text-decoration: none; color: white; font-size: 0.7rem; font-weight: 700; letter-spacing: 2px; transition: 0.3s; margin-left: 25px; }
+        .desktop-links a:hover { color: var(--p-gold); }
+
+        /* 📦 PACKAGE CARDS & BUTTONS */
+        .package-card { background: #0c0c0c; border: 1px solid rgba(212, 175, 55, 0.1); transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1); border-radius: 4px; overflow: hidden; position: relative; }
+        .package-card:hover { border-color: var(--p-gold); transform: translateY(-10px); }
+        
+        .package-img-container { width: 100%; height: 280px; overflow: hidden; }
+        .package-img { width: 100%; height: 100%; object-fit: cover; transition: 0.8s; opacity: 0.8; }
+        .package-card:hover .package-img { transform: scale(1.1); opacity: 1; }
+
+        .price-badge { position: absolute; top: 20px; left: 20px; background: var(--p-gold); color: black; padding: 5px 15px; font-size: 0.7rem; font-weight: 900; letter-spacing: 1px; border-radius: 2px; z-index: 10; }
+
+        .details-btn {
+            position: relative; padding: 12px 35px; background: transparent; color: var(--p-gold); 
+            font-size: 10px; font-weight: 900; letter-spacing: 3px; text-transform: uppercase; 
+            border: 1px solid rgba(212, 175, 55, 0.5); overflow: hidden; transition: 0.5s; z-index: 1;
+        }
+        .details-btn::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: var(--p-gold); transition: 0.5s; z-index: -1; }
+        .details-btn:hover::before { left: 0; }
+        .details-btn:hover { color: #000; box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
+
+        /* ➕ FAB HUB */
+        .fab-container { position: fixed; bottom: 30px; right: 30px; z-index: 4500; display: flex; flex-direction: column-reverse; align-items: center; gap: 15px; }
+        .fab-main { width: 60px; height: 60px; background: var(--p-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; color: black; cursor: pointer; transition: 0.4s; box-shadow: 0 8px 25px rgba(212, 175, 55, 0.4); }
+        .fab-main.active { transform: rotate(135deg); background: #fff; }
+        .fab-child { width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; opacity: 0; transform: translateY(20px) scale(0); transition: 0.4s; pointer-events: none; text-decoration: none; }
+        .fab-container.active .fab-child { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+
+        /* MODALS */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.95); backdrop-filter: blur(15px); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal-box { background: #0a0a0a; border: 1px solid var(--p-gold); padding: 40px; max-width: 480px; width: 100%; position: relative; border-radius: 4px; }
+
+        @media (max-width: 1024px) {
+            .hamburger { display: flex; }
+            .desktop-links, .enquire-btn-desk { display: none; }
+            nav#navbar { height: 75px; padding: 0 15px; }
+        }
+            /* --- Master Footer Styles --- */
+    footer.main-footer {
+        background-color: #050505;
+        color: white;
+        padding: 80px 0 30px 0;
+        border-top: 1px solid rgba(212, 175, 55, 0.1);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 40px;
+        margin-bottom: 60px;
+    }
+
+    .footer-col h4 {
+        font-family: 'Cinzel', serif;
+        color: #D4AF37;
+        font-size: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        margin-bottom: 25px;
+        position: relative;
+    }
+
+    .footer-col h4::after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 0;
+        width: 30px;
+        height: 1px;
+        background: #D4AF37;
+    }
+
+    .footer-links { list-style: none; padding: 0; }
+    .footer-links li { margin-bottom: 12px; }
+    .footer-links li a {
+        color: #888;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: 0.3s;
+        display: inline-block;
+    }
+
+    .footer-links li a:hover {
+        color: #D4AF37;
+        transform: translateX(5px);
+    }
+
+    .social-links {
+        display: flex;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .social-links a {
+        width: 40px;
+        height: 40px;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(212, 175, 55, 0.2);
+        color: #D4AF37;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: 0.4s;
+        text-decoration: none;
+    }
+
+    .social-links a:hover {
+        background: #D4AF37;
+        color: black;
+        transform: translateY(-5px);
+        box-shadow: 0 5px 15px rgba(212, 175, 55, 0.3);
+    }
+
+    .footer-bottom {
+        border-top: 1px solid rgba(255,255,255,0.05);
+        padding-top: 30px;
+    }
+
+    .bottom-flex {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        font-size: 0.75rem;
+        color: #555;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    /* 📱 Mobile Optimization */
+    @media (max-width: 768px) {
+        footer.main-footer { padding: 60px 20px 30px 20px; text-align: center; }
+        .footer-col h4::after { left: 50%; transform: translateX(-50%); }
+        .social-links { justify-content: center; }
+        .bottom-flex { justify-content: center; flex-direction: column; }
+    }
+    </style>
+</head>
+<body class="royal-gradient">
+
+    <div class="mobile-nav" id="mobileNav">
+        <div class="close-menu" onclick="toggleMenu()">✕</div>
+        <a href="index.html" onclick="toggleMenu()">Home</a>
+        <a href="packages.html" onclick="toggleMenu()">Packages</a>
+        <a href="gallery.html" onclick="toggleMenu()">Gallery</a>
+        <a href="about.html" onclick="toggleMenu()">Our Story</a>
+        <a href="contact.html" onclick="toggleMenu()">Contact Us</a>
+    </div>
+
+    <nav id="navbar">
+        <div class="container mx-auto px-4 md:px-12 flex justify-between items-center w-full">
+            <div class="text-white font-bold tracking-[3px] font-cinzel">
+                <span class="text-lg md:text-xl uppercase">Vishal<span class="text-[#D4AF37] ml-2">Wedding Point</span></span>
+            </div>
+            <div class="desktop-links hidden lg:flex uppercase font-bold">
+                <a href="index.html">Home</a>
+                <a href="packages.html" style="color:var(--p-gold)">Packages</a>
+                <a href="gallery.html">Gallery</a>
+                <a href="about.html">Our Story</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <div class="flex items-center gap-5">
+                <button onclick="toggleModal()" class="enquire-btn-desk bg-[#D4AF37] text-black px-8 py-2 text-[10px] font-black uppercase tracking-[2px]">Enquire</button>
+                <div class="hamburger" id="hamBtn" onclick="toggleMenu()">
+                    <span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="relative h-[45vh] md:h-[60vh] flex items-center justify-center overflow-hidden">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2000&auto=format&fit=crop" class="w-full h-full object-cover brightness-[0.3]" alt="Hero">
+        </div>
+        <div class="relative z-10 text-center px-4 pt-20">
+            <p class="text-[#D4AF37] text-[8px] md:text-[10px] tracking-[10px] uppercase mb-4 font-bold">The Royal Collection</p>
+            <h1 class="font-cinzel text-4xl md:text-8xl mb-6 italic">Signature <span class="text-[#D4AF37] not-italic">Packages</span></h1>
+            <div class="w-24 h-[1px] bg-[#D4AF37] mx-auto opacity-60"></div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-6 md:px-20 pb-32 relative z-10 -mt-12 md:-mt-16">
+        <div class="max-w-xl mx-auto mb-16 bg-white/5 border border-white/10 p-2 flex items-center backdrop-blur-md shadow-2xl rounded-full overflow-hidden">
+            <i class="fas fa-search text-[#D4AF37] ml-6"></i>
+            <input type="text" id="packageSearch" onkeyup="filterPackages()" placeholder="Find your dream setup..." class="w-full bg-transparent border-none outline-none p-4 text-[10px] md:text-xs tracking-[2px] uppercase text-white placeholder:text-white/30">
+        </div>
+
+        <div id="packageDisplay" class="grid grid-cols-1 md:grid-cols-3 gap-10">
+            <div id="loader" class="col-span-full text-center py-20">
+                <i class="fas fa-gem fa-spin text-4xl text-[#D4AF37]"></i>
+                <p class="mt-4 tracking-[4px] text-[10px] opacity-40 uppercase">Curating Excellence...</p>
+            </div>
+        </div>
+    </main>
+
+    <div id="bookingModal" class="modal-overlay">
+        <div class="modal-box shadow-2xl">
+            <button onclick="toggleModal()" class="absolute top-4 right-4 text-white/40 text-2xl hover:text-white transition">✕</button>
+            <h3 class="font-cinzel text-3xl mb-10 text-[#D4AF37] text-center italic uppercase tracking-widest">Enquire</h3>
+            <form id="universalEnquiryForm" class="space-y-6">
+                <input type="text" id="enqName" placeholder="YOUR FULL NAME" class="w-full bg-transparent border-b border-white/10 py-3 outline-none focus:border-[#D4AF37] text-xs tracking-widest uppercase text-white" required>
+                
+                <div class="flex flex-col gap-2 text-left">
+                    <label class="text-[9px] text-[#D4AF37] tracking-[3px] font-bold uppercase">Estimated Guests</label>
+                    <select id="enqGuests" class="w-full bg-[#0a0a0a] border-b border-white/10 py-3 outline-none focus:border-[#D4AF37] text-xs uppercase text-white/70 appearance-none cursor-pointer">
+                        <option value="Under 200">Under 200 Guests</option>
+                        <option value="200 - 500">200 - 500 Guests</option>
+                        <option value="500 - 1000">500 - 1000 Guests</option>
+                        <option value="1000+">1000+ (Grand Celebration)</option>
+                    </select>
+                </div>
+
+                <div class="flex flex-col gap-2 text-left">
+                    <label class="text-[9px] text-[#D4AF37] tracking-[3px] font-bold uppercase">Event Date</label>
+                    <input type="date" id="enqDate" class="w-full bg-transparent border-b border-white/10 py-3 outline-none focus:border-[#D4AF37] text-xs uppercase text-white/50" required>
+                </div>
+
+                <button type="submit" class="bg-[#D4AF37] text-black font-black w-full py-5 text-[10px] tracking-[4px] uppercase hover:bg-white transition duration-500">Check Availability</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="fab-container" id="fabContainer">
+        <a href="https://wa.me/918057608837" target="_blank" class="fab-child bg-[#25D366] flex items-center justify-center shadow-lg"><i class="fab fa-whatsapp"></i></a>
+        <a href="https://instagram.com/vishalweddingpoint" target="_blank" class="fab-child bg-[#E1306C] flex items-center justify-center shadow-lg"><i class="fab fa-instagram"></i></a>
+        <div class="fab-main flex items-center justify-center shadow-2xl" id="fabMain"><i class="fas fa-plus"></i></div>
+    </div>
+
+<footer class="main-footer">
+    <div class="container mx-auto px-4 md:px-20">
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div style="font-family: 'Cinzel', serif; font-size: 1.8rem; font-weight: 800; margin-bottom: 20px;">
+                    Vishal<span style="color:#D4AF37;">Wedding</span>
+                </div>
+                <p style="color:#777; line-height:1.7; font-size: 0.9rem; italic">Srinagar Garhwal's premier wedding destination. Crafting royal legacies and unforgettable moments since 2016.</p>
+                <div class="social-links">
+                    <a href="https://www.instagram.com/vishalweddingpoint" target="_blank"><i class="fab fa-instagram"></i></a>
+                    <a href="https://wa.me/918057608837" target="_blank"><i class="fab fa-whatsapp"></i></a>
+                    <a href="#" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h4>Navigation</h4>
+                <ul class="footer-links">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="packages.html">Wedding Themes</a></li>
+                    <li><a href="gallery.html">Visual Archive</a></li>
+                    <li><a href="about.html">Our Story</a></li>
+                    <li><a href="contact.html">Reach Us</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>Our Policies</h4>
+                <ul class="footer-links">
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms & Conditions</a></li>
+                    <li><a href="#">Booking Policy</a></li>
+                    <li><a href="#">Cancellation</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h4>The Venue</h4>
+                <p style="color:#777; margin-bottom: 15px; font-size: 0.9rem;">
+                    <i class="fas fa-map-marker-alt" style="color:#D4AF37; margin-right:10px;"></i>
+                    Near HNBGU Birla Campus, Srinagar Garhwal, UK
+                </p>
+                <p style="color:#777; font-size: 0.9rem;">
+                    <i class="fas fa-phone" style="color:#D4AF37; margin-right:10px;"></i>
+                    +91 8057608837
+                </p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="bottom-flex">
+                <p id="adminTrigger" style="cursor: pointer;">© 2026 Vishal Wedding Point. All rights reserved.</p>
+                <p>Architected with ❤️ by Sentinel</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+    <script>
+        function toggleMenu() {
+            const menu = document.getElementById('mobileNav');
+            menu.classList.toggle('active');
+            document.body.style.overflow = menu.classList.contains('active') ? 'hidden' : 'auto';
+        }
+
+        function toggleModal() {
+            const m = document.getElementById('bookingModal');
+            m.classList.toggle('active');
+            document.body.style.overflow = m.classList.contains('active') ? 'hidden' : 'auto';
+        }
+
+        // WhatsApp Submission
+        document.getElementById('universalEnquiryForm').onsubmit = (e) => {
+            e.preventDefault();
+            const name = document.getElementById('enqName').value;
+            const guests = document.getElementById('enqGuests').value;
+            const date = document.getElementById('enqDate').value;
+            const msg = `Hi Vishal Wedding Point! I want to enquire about availability.%0A%0A*Name:* ${name}%0A*Guests:* ${guests}%0A*Date:* ${date}`;
+            window.open(`https://wa.me/918057608837?text=${msg}`);
+        };
+
+        function loadPackages() {
+            const display = document.getElementById('packageDisplay');
+            database.ref('itp_data/tours').on('value', (snap) => {
+                const data = snap.val();
+                display.innerHTML = "";
+                if(data) {
+                    Object.keys(data).reverse().forEach(id => {
+                        const item = data[id];
+                        display.innerHTML += `
+                            <div class="package-card group">
+                                <div class="price-badge">Starts ₹${Number(item.price).toLocaleString('en-IN')}</div>
+                                <div class="package-img-container">
+                                    <img src="${item.img || 'https://images.unsplash.com/photo-1519741497674-611481863552'}" class="package-img">
+                                </div>
+                                <div class="p-8 text-center bg-gradient-to-b from-[#0c0c0c] to-[#050505]">
+                                    <h3 class="font-cinzel text-lg mb-8 text-white group-hover:text-[#D4AF37] transition duration-500 uppercase tracking-widest leading-relaxed">${item.title}</h3>
+                                    <div class="flex justify-center mt-4">
+                                        <a href="itinerary.html?id=${id}" class="details-btn">
+                                            Explore Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>`;
+                    });
+                }
+            });
+        }
+
+        function filterPackages() {
+            const input = document.getElementById('packageSearch').value.toLowerCase();
+            const cards = document.getElementsByClassName('package-card');
+            for (let card of cards) {
+                const title = card.querySelector('h3').innerText.toLowerCase();
+                card.style.display = title.includes(input) ? "block" : "none";
+            }
+        }
+
+        const nav = document.getElementById('navbar');
+        window.onscroll = () => { if (window.scrollY > 80) nav.classList.add('scrolled'); else nav.classList.remove('scrolled'); };
+        
+        const fabMain = document.getElementById('fabMain');
+        const fabContainer = document.getElementById('fabContainer');
+        fabMain.addEventListener('click', () => { 
+            fabMain.classList.toggle('active'); 
+            fabContainer.classList.toggle('active'); 
+        });
+// Footer Admin Trigger Login
+    document.getElementById('adminTrigger').addEventListener('dblclick', () => {
+        const id = prompt("Admin ID:");
+        const pass = prompt("Password:");
+        if(id === "vishal" && pass === "wedding point") {
+            window.location.href = 'admin.html';
+        } else {
+            alert("Unauthorized Access!");
+        }
+    });
+
+        document.addEventListener('DOMContentLoaded', loadPackages);
+    </script>
+</body>
+</html>
